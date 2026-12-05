@@ -36,9 +36,9 @@ const card = read(cardPath);
 const adapter = read(adapterPath);
 const renderer = read(rendererPath);
 
-assert(editor.includes('from "../plate/renderer.js?v=b355"'), "Editor must consume the b355 public renderer cache boundary.");
-assert(card.includes('from "./plate/renderer.js?v=b355"'), "Card entry must consume the b355 public renderer cache boundary.");
-assert(renderer.includes('from "./lab-renderer-adapter.js?v=b355"'), "Public renderer entry must delegate to the b355 adapter cache boundary.");
+assert(editor.includes('from "../plate/renderer.js?v=b357"'), "Editor must consume the b357 public renderer cache boundary.");
+assert(card.includes('from "./plate/renderer.js?v=b357"'), "Card entry must consume the b357 public renderer cache boundary.");
+assert(renderer.includes('from "./lab-renderer-adapter.js?v=b357"'), "Public renderer entry must delegate to the b357 adapter cache boundary.");
 
 
 for (const forbidden of [

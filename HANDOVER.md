@@ -1,3 +1,30 @@
+# Handover – Card b357 / Render-Key
+
+Current Card stand: **b357** (Basis b355 auf `main`; b356 = unveröffentlichtes v0.1.1-RC-Paket, nur Packaging/Doku).
+
+## Changed in b357
+
+- `src/tuev-card-entry.js`
+  - `getRenderKey(hass)`: `JSON.stringify` der `[state, last_updated]` aller Entitäten aus `getAllEntityIdsFromConfig(this.config)` + `"|" + hass.locale.language`.
+  - `set hass(hass)`: speichert `_hass`, vergleicht Key, bei Gleichheit `return` ohne DOM-Zugriff; sonst wie bisher rendern.
+  - `requestRender()`: `_renderKey = null` und Render mit `_hass` – für alle internen Neuzeichnungen (ResizeObserver, `refreshMeasuredWidth`, `confirmPassed`, Stempel ausblenden, Erfolg/Überblendung in `updateConfirmationUiState`, Fehler-Reset in `callConfirmPassedService`).
+  - `setConfig()`: `_renderKey = null`.
+- Editor unverändert. Hinweis: Der Editor rendert bei jedem `hass` ebenfalls neu; betrifft nur den Bearbeiten-Dialog, bewusst nicht angefasst.
+
+## Verhalten
+
+- Ohne Zustandsänderung der konfigurierten TÜV-Entitäten: keine DOM-Mutationen in `tuev-card`.
+- Änderung eines TÜV-Sensors (Zustand oder Attribut → `last_updated`): Karte rendert sofort.
+- Bestätigungs-Overlay und Überblendung laufen über interne Timer + `requestRender()`.
+
+## Test
+
+- Dashboard am Smartphone öffnen und scrollen: kein Springen.
+- Browser-Konsole: MutationObserver auf `tuev-card` – ohne TÜV-Änderung keine Mutationen.
+- TÜV-Sensor ändern (z. B. über „bestanden“ oder Sidebar) → Karte aktualisiert sofort, Overlay „Aktualisiere…“ funktioniert.
+
+---
+
 # Handover – Card b355 / Reminder r008 Attribute Mapping
 
 Current Card stand: **b355**.
