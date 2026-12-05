@@ -19,7 +19,7 @@ const adapter = read('src/plate/lab-renderer-adapter.js');
 const plateLayout = read('src/card/plate-layout.js');
 const visualStyle = read('src/plate/lab-renderer/plate-visual-style.js');
 
-assert(pkg.version.includes('b355'), 'package version must identify b355.');
+assert(pkg.version.includes('b357'), 'package version must identify b357.');
 assert(entry.includes('getReminderPlateData'), 'Card entry must use Reminder r008 attribute mapping.');
 assert(entry.includes('...plateData.rendererOptions'), 'Card render call must pass Reminder renderer options into renderLicensePlate.');
 assert(plateLayout.includes('getPlateData = null'), 'shared plate layout must accept entity-specific plate data/options.');
@@ -71,5 +71,5 @@ assert(changeSvg.includes('data-change-plate="true"'), 'change-plate SVG must in
 assert(changeSvg.includes('3E'), 'change-plate supplement must render the vehicle digit plus E suffix.');
 
 if (!process.exitCode) {
-  console.log('Card Reminder r008 attribute mapping OK: b355 maps plate display, color, season, format, H/E and Wechselkennzeichen renderer data.');
+  console.log('Card Reminder r008 attribute mapping OK: b357 maps plate display, color, season, format, H/E and Wechselkennzeichen renderer data.');
 }

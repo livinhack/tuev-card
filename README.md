@@ -1,3 +1,21 @@
+# TÜV Reminder Card b357
+
+**Card b357 – Render-Key / kein Neuaufbau bei jedem HA-Update.** Basis: Card b355 (`main`). b356 bleibt dem nicht veröffentlichten v0.1.1-Release-Candidate-Paket vorbehalten.
+
+## Changed in b357
+
+- `TuevCard.set hass()` rendert nur noch, wenn sich etwas Angezeigtes geändert hat. Render-Key: je konfigurierter Entität `[state, last_updated]` plus `hass.locale.language`.
+- Unveränderter Key → nur `this._hass` wird aktualisiert, kein DOM-Neuaufbau.
+- `setConfig()` setzt den Render-Key zurück, Konfigurationsänderungen greifen sofort.
+- Interne UI-Zustände (Bestätigungs-Overlay „Aktualisiere…“/„Aktualisiert“, Stempel ausblenden, Überblendung, Fehler-Reset, Breiten-/Resize-Messung) rendern über `requestRender()` und hängen nicht mehr an `set hass`.
+- Editor (`TuevCardEditor`) unverändert.
+- Cache-Buster der Module auf `?v=b357`, Bundle neu erzeugt.
+- Neuer Check `check:card-render-key`.
+
+Hintergrund: HA ruft `set hass` bei jeder Zustandsänderung im gesamten System auf. Vorher schrieb die Card jedes Mal `innerHTML` komplett neu (gemessen: 268 DOM-Mutationen in 15 s, andere Karten 1–3); am Smartphone sprang das Dashboard beim Scrollen nach oben.
+
+---
+
 # TÜV Reminder Card b355
 
 Full/Card handover ZIP for **Card b355 – Reminder r008 Attribute Mapping**.

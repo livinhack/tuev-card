@@ -115,3 +115,6 @@ b248 note: Kraftrad Wechselkennzeichen W is centered in the 35-mm HU/W slot and 
 
 ## b355
 Editor preview visible-width bypass fix. No license-relevant asset changes.
+
+## b357
+Render-key fix for `set hass` (no full DOM rebuild on unrelated Home Assistant updates). No license-relevant asset changes.

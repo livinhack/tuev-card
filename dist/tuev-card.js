@@ -1,4 +1,4 @@
-// TÜV Card bundled b355
+// TÜV Card bundled b357
 // This file is generated from the modular source files. Do not edit manually.
 
 // ---- src/translations/en.js ----
@@ -666,7 +666,7 @@ return { ALLOWED_SORTS: ALLOWED_SORTS, ALLOWED_COLUMNS: ALLOWED_COLUMNS, ALLOWED
 
 // ---- src/utils/html-escape.js ----
 const __m_src_utils_html_escape_js = (() => {
-// TÜV Reminder Card b355 / shared HTML escaping helpers
+// TÜV Reminder Card b357 / shared HTML escaping helpers
 // Centralises escaping for Card/Editor HTML-string rendering. SVG escaping stays
 // separate in plate/lab-renderer/svg-escape-utils.js because the contexts differ.
 
@@ -11170,7 +11170,7 @@ return { TuevCardEditor: TuevCardEditor };
 
 // ---- src/tuev-card-entry.js ----
 const __m_src_tuev_card_entry_js = (() => {
-// TÜV Card source entry b355
+// TÜV Card source entry b357
 
 const { localize } = __m_src_translations_index_js;
 const { normalizeCardConfig } = __m_src_card_config_js;
@@ -11224,7 +11224,7 @@ class TuevCard extends HTMLElement {
             this._cardWidth = width;
 
             if (this._hass && this.config) {
-                this.hass = this._hass;
+                this.requestRender();
             }
         });
 
@@ -11268,6 +11268,7 @@ class TuevCard extends HTMLElement {
 
     setConfig(config) {
         this.config = normalizeCardConfig(config);
+        this._renderKey = null;
 
         this._entityUiState = this._entityUiState || {};
 
@@ -11310,9 +11311,41 @@ class TuevCard extends HTMLElement {
         this._managedTimeouts.clear();
     }
 
+    getRenderKey(hass) {
+        // b357: only Home Assistant data the card actually shows. HA calls
+        // `set hass` on every state change in the whole system (several times
+        // per second); without this key the card rebuilt its complete DOM on
+        // each call, which made dashboards jump while scrolling on phones.
+        const ids = getAllEntityIdsFromConfig(this.config);
+
+        return JSON.stringify(ids.map((id) => {
+            const stateObj = hass?.states?.[id];
+            return stateObj ? [stateObj.state, stateObj.last_updated] : null;
+        })) + "|" + (hass?.locale?.language || "");
+    }
+
+    requestRender() {
+        // b357: internal UI changes (confirmation overlay, crossfade, width or
+        // layout changes) do not change any HA state, so they must bypass the
+        // render key explicitly.
+        this._renderKey = null;
+
+        if (this._hass) {
+            this.hass = this._hass;
+        }
+    }
+
     set hass(hass) {
         this._hass = hass;
         this._entityUiState = this._entityUiState || {};
+
+        const renderKey = this.getRenderKey(hass);
+
+        if (renderKey === this._renderKey) {
+            return;
+        }
+
+        this._renderKey = renderKey;
 
         const sections = getEntitySections(this.config, hass);
         const allEntityIds = getAllEntityIdsFromConfig(this.config)
@@ -11767,7 +11800,7 @@ class TuevCard extends HTMLElement {
             this._cardWidth = width;
 
             if (this._hass && this.config) {
-                this.hass = this._hass;
+                this.requestRender();
             }
 
             return true;
@@ -12256,7 +12289,7 @@ class TuevCard extends HTMLElement {
                 ui.frozenBadge = null;
 
                 if (this._hass) {
-                    this.hass = this._hass;
+                    this.requestRender();
                 }
 
                 this.setManagedTimeout(() => {
@@ -12264,7 +12297,7 @@ class TuevCard extends HTMLElement {
                     ui.crossfadeBadge = null;
 
                     if (this._hass) {
-                        this.hass = this._hass;
+                        this.requestRender();
                     }
                 }, Math.max(CONFIRM_TIMING.successMs, CONFIRM_TIMING.crossfadeMs));
             }, remaining);
@@ -12299,7 +12332,7 @@ class TuevCard extends HTMLElement {
             stampExpired: entity.state === "expired" || attr.status === "expired"
         });
 
-        this.hass = this._hass;
+        this.requestRender();
 
         ui.confirmServiceScheduled = true;
 
@@ -12307,7 +12340,7 @@ class TuevCard extends HTMLElement {
             ui.confirmStampHidden = true;
 
             if (this._hass) {
-                this.hass = this._hass;
+                this.requestRender();
             }
         }, CONFIRM_TIMING.stampHideMs);
 
@@ -12327,7 +12360,7 @@ class TuevCard extends HTMLElement {
             resetEntityUiStateAfterError(ui);
 
             if (this._hass) {
-                this.hass = this._hass;
+                this.requestRender();
             }
         }
     }
